@@ -26,9 +26,9 @@ describe('NavigationService', () => {
     });
 
     it('should listen for router events upon creation', () => {
-        spyOn(navigationService._routeData$, 'next');
-        spyOn(navigationService._currentURL$, 'next');
-        spyOn(navigationService._currentComponent$, 'next');
+        const routeDataSpy = vi.spyOn(navigationService._routeData$, 'next');
+        const currentUrlSpy = vi.spyOn(navigationService._currentURL$, 'next');
+        const currentComponentSpy = vi.spyOn(navigationService._currentComponent$, 'next');
         router.events.next(
             new ChildActivationEnd(({
                 firstChild: {
@@ -40,9 +40,21 @@ describe('NavigationService', () => {
                 },
             } as unknown) as ActivatedRouteSnapshot)
         );
-        expect(navigationService._routeData$.next).toHaveBeenCalled();
-        expect(navigationService._currentURL$.next).toHaveBeenCalled();
-        expect(navigationService._currentComponent$.next).toHaveBeenCalled();
+        expect(routeDataSpy).toHaveBeenCalled();
+        expect(currentUrlSpy).toHaveBeenCalled();
+        expect(currentComponentSpy).toHaveBeenCalledWith('TEST');
+    });
+
+    it('should emit empty string when snapshot component or id is missing', () => {
+        const currentComponentSpy = vi.spyOn(navigationService._currentComponent$, 'next');
+        router.events.next(
+            new ChildActivationEnd(({
+                firstChild: null,
+                data: {},
+                component: null,
+            } as unknown) as ActivatedRouteSnapshot)
+        );
+        expect(currentComponentSpy).toHaveBeenCalledWith('');
     });
 
     describe('Observables', () => {

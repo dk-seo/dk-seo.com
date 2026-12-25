@@ -4,6 +4,7 @@ import { take } from 'rxjs/operators';
 
 @Component({
     selector: 'sb-version',
+    standalone: false,
     templateUrl: './version.component.html',
     styleUrls: ['version.component.scss'],
 })

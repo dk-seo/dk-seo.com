@@ -1,6 +1,5 @@
-import { Post } from '@modules/blog/models';
-import { CreatePostPayload, UpdatePostPayload } from '@start-bootstrap/sb-clean-blog-shared-types';
-export { Post };
+import { CreatePostPayload, Post, UpdatePostPayload } from '@modules/blog/models';
+export type { Post };
 
 export class MockPost implements Post {
     id = '00000000-0000-0000-0000-000000000001';

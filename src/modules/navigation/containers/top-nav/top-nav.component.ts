@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'sb-top-nav',
+    standalone: false,
     templateUrl: './top-nav.component.html',
     styleUrls: ['top-nav.component.scss'],
 })
@@ -32,6 +33,6 @@ export class TopNavComponent implements OnInit, OnDestroy {
     }
 
     editPost() {
-        this.router.navigateByUrl(`/edit/${this.route.snapshot.params.post}`);
+        this.router.navigateByUrl(`/edit/${this.route.snapshot.params['post']}`);
     }
 }

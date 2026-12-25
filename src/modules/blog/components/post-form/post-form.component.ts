@@ -6,26 +6,28 @@ import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
     selector: 'sb-post-form',
+    standalone: false,
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './post-form.component.html',
     styleUrls: ['post-form.component.scss'],
 })
 export class PostFormComponent implements OnInit {
     @Input() post?: Post;
-    newPostForm = this.fb.group({
-        heading: ['', [Validators.required]],
-        subHeading: ['', [Validators.required]],
-        backgroundImage: ['', [Validators.required]],
-        body: ['', [Validators.required]],
-    });
-
-    // Random unsplash https://source.unsplash.com/1900x1200/
+    newPostForm;
 
     constructor(
         private fb: FormBuilder,
         private blogService: BlogService,
         private modalService: NgbModal
-    ) {}
+    ) {
+        this.newPostForm = this.fb.nonNullable.group({
+            heading: ['', [Validators.required]],
+            subHeading: ['', [Validators.required]],
+            backgroundImage: ['', [Validators.required]],
+            body: ['', [Validators.required]],
+        });
+    }
+
     ngOnInit() {
         if (this.post) {
             this.newPostForm.setValue({
@@ -39,20 +41,19 @@ export class PostFormComponent implements OnInit {
 
     onSubmit() {
         if (this.newPostForm.status === 'VALID') {
+            const formValue = this.newPostForm.getRawValue();
             if (!this.post) {
                 this.blogService
-                    .createPost$(this.newPostForm.value)
+                    .createPost$(formValue)
                     .subscribe(response => console.log(response));
             } else {
                 this.blogService
-                    .updatePost$(this.post, this.newPostForm.value)
+                    .updatePost$(this.post, formValue)
                     .subscribe(response => console.log(response));
             }
         }
 
-        // tslint:disable-next-line: forin
-        for (const key in this.newPostForm.controls) {
-            const control = this.newPostForm.controls[key];
+        for (const control of Object.values(this.newPostForm.controls)) {
             control.markAllAsTouched();
         }
     }
@@ -70,15 +71,15 @@ export class PostFormComponent implements OnInit {
                     this.deletePost();
                 }
             },
-            reason => {}
+            () => {}
         );
     }
 
     /* Accessor Methods */
 
     // heading
-    get headingControl() {
-        return this.newPostForm.get('heading') as FormControl;
+    get headingControl(): FormControl<string> {
+        return this.newPostForm.controls.heading;
     }
 
     get headingControlValid() {
@@ -93,8 +94,8 @@ export class PostFormComponent implements OnInit {
     }
 
     // subHeading
-    get subHeadingControl() {
-        return this.newPostForm.get('subHeading') as FormControl;
+    get subHeadingControl(): FormControl<string> {
+        return this.newPostForm.controls.subHeading;
     }
 
     get subHeadingControlValid() {
@@ -110,8 +111,8 @@ export class PostFormComponent implements OnInit {
     }
 
     // backgroundImage
-    get backgroundImageControl() {
-        return this.newPostForm.get('backgroundImage') as FormControl;
+    get backgroundImageControl(): FormControl<string> {
+        return this.newPostForm.controls.backgroundImage;
     }
 
     get backgroundImageControlValid() {
@@ -127,8 +128,8 @@ export class PostFormComponent implements OnInit {
     }
 
     // body
-    get bodyControl() {
-        return this.newPostForm.get('body') as FormControl;
+    get bodyControl(): FormControl<string> {
+        return this.newPostForm.controls.body;
     }
 
     get bodyControlValid() {

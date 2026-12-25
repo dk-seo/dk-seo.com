@@ -1,60 +1,49 @@
 import { Component, DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { AuthUtilsService } from '@modules/auth/services';
+import { Meta } from '@angular/platform-browser';
 import { BlogService } from '@modules/blog/services';
-import { AuthUtilsServiceStub, BlogServiceStub } from '@testing/stubs';
+import { BlogServiceStub } from '@testing/stubs';
 
 import { HomeComponent } from './home.component';
 
 @Component({
+    standalone: false,
     template: `
-        <sb-home [someInput]="someInput" (someFunction)="someFunction($event)"></sb-home>
+        <sb-home></sb-home>
     `,
 })
-class TestHostComponent {
-    // someInput = 1;
-    // someFunction(event: Event) {}
-}
+class TestHostComponent {}
 
 describe('HomeComponent', () => {
     let fixture: ComponentFixture<TestHostComponent>;
-    let hostComponent: TestHostComponent;
     let hostComponentDE: DebugElement;
     let hostComponentNE: Element;
+    let meta: Meta;
 
-    let component: HomeComponent;
-    let componentDE: DebugElement;
-    let componentNE: Element;
-
-    let blogService: BlogService;
-
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
             declarations: [TestHostComponent, HomeComponent],
-            imports: [NoopAnimationsModule],
-            providers: [
-                { provide: BlogService, useValue: BlogServiceStub },
-                { provide: AuthUtilsService, useValue: AuthUtilsServiceStub },
-            ],
+            providers: [{ provide: BlogService, useValue: BlogServiceStub }],
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
+        meta = TestBed.inject(Meta);
         fixture = TestBed.createComponent(TestHostComponent);
-        hostComponent = fixture.componentInstance;
         hostComponentDE = fixture.debugElement;
         hostComponentNE = hostComponentDE.nativeElement;
-
-        componentDE = hostComponentDE.children[0];
-        component = componentDE.componentInstance;
-        componentNE = componentDE.nativeElement;
-
-        blogService = TestBed.inject(BlogService);
 
         fixture.detectChanges();
     });
 
-    it('should display the component', () => {
-        expect(hostComponentNE.querySelector('sb-home')).toEqual(jasmine.anything());
+    it('should display the component and render posts', () => {
+        expect(hostComponentNE.querySelector('sb-home')).toBeTruthy();
+        expect(hostComponentNE.querySelector('.post-title')?.textContent).toBe('TEST_HEADING');
+        expect(hostComponentNE.querySelector('.post-subtitle')?.textContent).toBe(
+            'TEST_SUB_HEADING'
+        );
+    });
+
+    it('should set the Description meta tag', () => {
+        expect(meta.getTag('name="Description"')?.content).toBe("Deok-Hwa (DK) Seo's Home.");
     });
 });

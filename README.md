@@ -1,136 +1,73 @@
-# SB Clean Blog Angular
+# dk-seo.com
 
-[![Build Status](https://travis-ci.org/StartBootstrap/sb-clean-blog-angular.svg?branch=master)](https://travis-ci.org/StartBootstrap/sb-clean-blog-angular)
+Personal static website for Deok-Hwa (DK) Seo, built with Angular 22, Bootstrap 5, FontAwesome 7, and `ngx-markdown`.
 
-SB Clean Blog Angular is a free and open-sourced Bootstrap themed Angular 9 starter project.
+## Prerequisites
 
-It shares the same project structure and subset of tooling from our professional offering,
-[SB Admin Pro Angular](https://themes.startbootstrap.com/sb-admin-pro-angular/),
-so much of the [SB Admin Pro Angular Documentation](https://docs.startbootstrap.com/sb-admin-pro-angular/quickstart) is applicable.
+- Node.js `>= 22.22.3` (tested on Node.js 24 LTS)
+- npm
 
-In particular the documentation for [Structure](https://docs.startbootstrap.com/sb-admin-pro-angular/structure-root-level),
-and the documentation for [SBPro Schematics](https://docs.startbootstrap.com/sb-admin-pro-angular/development-general#sb-pro-schematics)
-
-SB Clean Blog Angular comes with a base implementation of navigation and layouts.
-
-For professionally designed components (including an advanced SideNav), 100% code coverage,
-starter cypress tests and more, please consider our professional offering:
-[SB Admin Pro Angular](https://themes.startbootstrap.com/sb-admin-pro-angular/)
-
-## Links
-
-[Click here for demo](https://sb-clean-blog.startbootstrap.com/)
-
-[Click here for the backend.](https://github.com/StartBootstrap/sb-clean-blog-node)
-Built with Node.js, Typescript, Fastify, and TypeORM
-
-[Click here to view Angular code coverage](https://sb-clean-blog.startbootstrap.com/coverage/sb-clean-blog-angular/index.html)
-
-[Click here to view Node code coverage](https://sb-clean-blog.startbootstrap.com/coverage/sb-clean-blog-node/index.html)
-
-## Quick Start
+## Local Development
 
 ```bash
-git clone git@github.com:startbootstrap/sb-clean-blog-angular.git
-cd sb-clean-blog-angular
 npm install
 npm start
 ```
 
-`npm start` should open a browser window to <http://localhost:4200>
-
-By default angular runs on port 4200. To change this port you can run:
+Open <http://localhost:4200>. To use a different port:
 
 ```bash
-# This starts the development server on port 4205,
-# but you can use any port you'd like
-export PORT=4205 && npm start
+npm start -- --port 4205
 ```
 
-### Why do I not see any posts?
+## Testing
 
-Be sure you have [sb-clean-blog-node](https://github.com/StartBootstrap/sb-clean-blog-node) running.
-
-### How do I create/update/delete posts?
-
-Navigate to <http://localhost:4200/auth/login> 
-
-Use the password you set in the [sb-clean-blog-node](https://github.com/StartBootstrap/sb-clean-blog-node)
-.env file for: `DB_ROOT_USER_PASSWORD`
-
-## Tests
-
-### Unit Tests
+Run the Vitest unit test suite (`@angular/build:unit-test`):
 
 ```bash
-npm run test
-
-# To keep the test runner going as you devleop tests use:
-npm run test:dev
+npm test
 ```
 
-### e2e
+## Production Build
+
+Build the static bundle to `dist/dk-seo/` and update `version` / `dist/dk-seo/assets/version`:
 
 ```bash
-npm run e2e
-
-# To run against currently running server instead of launching a new server
-npm run e2e:running
+npm run build
 ```
 
-## Production
-
-SB Clean Blog Angular comes with a production ready Dockerfile and build scripts.
-
-You can get Docker [here](https://www.docker.com/get-started)
+For an unoptimized build with source maps:
 
 ```bash
-# Be sure to build the app first
+npm run build:debug
+```
+
+## Docker
+
+The container uses `nginx:1.27-alpine` with hardened HTTP security headers configured in `nginx.conf`.
+
+```bash
+# Build the Angular app first
 npm run build
 
-# Then build the docker image
+# Build and run the Docker image (served on http://localhost:4400)
 npm run docker:build
-
-# Then run the image
 npm run docker:run
 ```
 
-## Generate Code
+## Configuration
 
-```bash
-npm run generate:module -- --path src/modules --name Test
-npm run generate:component -- --path src/modules/test/containers --name Test
-npm run generate:component -- --path src/modules/test/components --name Test
-npm run generate:directive -- --path src/modules/test/directives --name Test
-npm run generate:service -- --path src/modules/test/services --name Test
-```
+Runtime settings live in `src/assets/config.json`:
 
-_Note: Creating a Component and a Container use the same command,
-the difference is just the paths and how they are used._
+- `sbCleanBlogNodeURL`: Base URL for the optional blog API backend (defaults to `http://localhost:8200`).
+- `demoEnabled`: Boolean flag (`false` by default).
 
-### MVCC
+In Docker, `scripts/docker/start-nginx.sh` generates `/usr/share/nginx/html/config.json` from these environment variables:
 
-Containers and Components are both Angular Components, but used in different ways.
+- `SB_CLEAN_BLOG_NODE_URL`
+- `DEMO_ENABLED` (`true` or `false`; defaults to `false`)
 
-Containers should arrange Components.
+## License & Attribution
 
-Obviously this can become subjective, but MVCC is the paradigm that we subscribe to.
-
-## Troubleshooting
-
-### npm start
-
-If you receive memory issues adjust
-`max_old_space_size` in the `ng` command of the `package.json`:
-
-```json
-"ng": "cross-env NODE_OPTIONS=--max_old_space_size=2048 ./node_modules/.bin/ngngu",
-```
-
-You can adjust 2048 to any number you need.
-
-For more information about why you may need `--max_old_space_size`
-see [this article](https://medium.com/@ashleydavis75/node-js-memory-limitations-30d3fe2664c0).
-
-Keep in mind that this project only uses node to build the angular application.
-There is no production dependency on node.
+Licensed under the MIT License — see [LICENSE](LICENSE).
+Originally derived from Start Bootstrap's Clean Blog Angular template.

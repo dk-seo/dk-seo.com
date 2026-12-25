@@ -7,6 +7,7 @@ import { switchMap } from 'rxjs/operators';
 
 @Component({
     selector: 'sb-edit-post',
+    standalone: false,
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './edit-post.component.html',
     styleUrls: ['edit-post.component.scss'],

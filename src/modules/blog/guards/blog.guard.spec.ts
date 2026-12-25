@@ -13,7 +13,6 @@ describe('Blog Module Guards', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [],
             providers: [PostGuard, { provide: BlogService, useValue: BlogServiceStub }],
         });
         postGuard = TestBed.inject(PostGuard);
@@ -22,7 +21,9 @@ describe('Blog Module Guards', () => {
 
     describe('canActivate', () => {
         it('should activate', () => {
-            spyOn(blogService, 'getPost$').and.callFake(() => of(new MockPost()));
+            const spy = vi
+                .spyOn(blogService, 'getPost$')
+                .mockImplementation(() => of(new MockPost()));
             postGuard
                 .canActivate(
                     (new ActivatedRouteSnapshotMock() as unknown) as ActivatedRouteSnapshot,
@@ -31,10 +32,10 @@ describe('Blog Module Guards', () => {
                 .subscribe(response => {
                     expect(response).toEqual(true);
                 });
-            expect(blogService.getPost$).toHaveBeenCalled();
+            expect(spy).toHaveBeenCalled();
         });
         it('should not activate', () => {
-            spyOn(blogService, 'getPost$').and.callFake(() => of(null));
+            const spy = vi.spyOn(blogService, 'getPost$').mockImplementation(() => of(null));
             postGuard
                 .canActivate(
                     (new ActivatedRouteSnapshotMock() as unknown) as ActivatedRouteSnapshot,
@@ -43,7 +44,7 @@ describe('Blog Module Guards', () => {
                 .subscribe(response => {
                     expect(response).toEqual(false);
                 });
-            expect(blogService.getPost$).toHaveBeenCalled();
+            expect(spy).toHaveBeenCalled();
         });
     });
 });

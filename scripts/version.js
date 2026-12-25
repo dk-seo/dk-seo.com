@@ -10,6 +10,7 @@ const pj = require(pjPath);
 
 console.log(`### INFO: Current Version: ${pj.version}`);
 fs.writeFileSync(versionPath, pj.version);
+fs.mkdirSync(path.dirname(distVersionPath), { recursive: true });
 fs.writeFileSync(distVersionPath, pj.version);
 
 module.exports = pj.version;

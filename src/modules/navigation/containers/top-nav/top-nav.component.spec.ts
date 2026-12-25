@@ -1,50 +1,39 @@
 import { Component, DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
-import { AuthUtilsService } from '@modules/auth/services';
 import { NavigationService } from '@modules/navigation/services';
-import {
-    ActivatedRouteStub,
-    AuthUtilsServiceStub,
-    NavigationServiceStub,
-    RouterStub,
-} from '@testing/stubs';
+import { ActivatedRouteStub, RouterStub } from '@testing/stubs';
+import { BehaviorSubject } from 'rxjs';
 
 import { TopNavComponent } from './top-nav.component';
 
 @Component({
+    standalone: false,
     template: `
-        <sb-top-nav [someInput]="someInput" (someFunction)="someFunction($event)"></sb-top-nav>
+        <sb-top-nav></sb-top-nav>
     `,
 })
-class TestHostComponent {
-    // someInput = 1;
-    // someFunction(event: Event) {}
-}
+class TestHostComponent {}
 
 describe('TopNavComponent', () => {
     let fixture: ComponentFixture<TestHostComponent>;
-    let hostComponent: TestHostComponent;
     let hostComponentDE: DebugElement;
     let hostComponentNE: Element;
 
     let component: TopNavComponent;
-    let componentDE: DebugElement;
-    let componentNE: Element;
-
-    let navigationService: NavigationService;
-    let authUtilsService: AuthUtilsService;
+    let currentComponent$: BehaviorSubject<string>;
     let activatedRoute: ActivatedRoute;
     let router: Router;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async () => {
+        currentComponent$ = new BehaviorSubject('');
+        await TestBed.configureTestingModule({
             declarations: [TestHostComponent, TopNavComponent],
-            imports: [NoopAnimationsModule],
             providers: [
-                { provide: NavigationService, useValue: NavigationServiceStub },
-                { provide: AuthUtilsService, useValue: AuthUtilsServiceStub },
+                {
+                    provide: NavigationService,
+                    useValue: { currentComponent$: () => currentComponent$ },
+                },
                 { provide: ActivatedRoute, useValue: new ActivatedRouteStub({}) },
                 { provide: Router, useValue: new RouterStub() },
             ],
@@ -52,16 +41,10 @@ describe('TopNavComponent', () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(TestHostComponent);
-        hostComponent = fixture.componentInstance;
         hostComponentDE = fixture.debugElement;
         hostComponentNE = hostComponentDE.nativeElement;
+        component = hostComponentDE.children[0].componentInstance;
 
-        componentDE = hostComponentDE.children[0];
-        component = componentDE.componentInstance;
-        componentNE = componentDE.nativeElement;
-
-        navigationService = TestBed.inject(NavigationService);
-        authUtilsService = TestBed.inject(AuthUtilsService);
         activatedRoute = TestBed.inject(ActivatedRoute);
         router = TestBed.inject(Router);
 
@@ -69,15 +52,38 @@ describe('TopNavComponent', () => {
     });
 
     it('should display the component', () => {
-        expect(hostComponentNE.querySelector('sb-top-nav')).toEqual(jasmine.anything());
+        expect(hostComponentNE.querySelector('sb-top-nav')).toBeTruthy();
+    });
+
+    it('should track whether the active component is PostComponent', () => {
+        expect(component.isOnPost).toBe(false);
+        currentComponent$.next('PostComponent');
+        expect(component.isOnPost).toBe(true);
+        currentComponent$.next('HomeComponent');
+        expect(component.isOnPost).toBe(false);
+    });
+
+    it('should toggle menu collapsed state on button click', () => {
+        const button = hostComponentNE.querySelector('.navbar-toggler') as HTMLButtonElement;
+        expect(component.isMenuCollapsed).toBe(true);
+        button.click();
+        expect(component.isMenuCollapsed).toBe(false);
+        button.click();
+        expect(component.isMenuCollapsed).toBe(true);
+    });
+
+    it('should unsubscribe on destroy', () => {
+        const spy = vi.spyOn(component.subscription, 'unsubscribe');
+        component.ngOnDestroy();
+        expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should editPost', () => {
-        spyOn(router, 'navigateByUrl');
+        const spy = vi.spyOn(router, 'navigateByUrl');
         activatedRoute.snapshot = ({
             params: { post: 'TEST' },
         } as unknown) as ActivatedRouteSnapshot;
         component.editPost();
-        expect(router.navigateByUrl).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalledWith('/edit/TEST');
     });
 });

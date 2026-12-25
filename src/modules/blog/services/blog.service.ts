@@ -2,12 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfigService } from '@common/services';
-import { Post } from '@modules/blog/models';
 import {
     CreatePostPayload,
+    Post,
     ResultsPost,
     UpdatePostPayload,
-} from '@start-bootstrap/sb-clean-blog-shared-types';
+} from '@modules/blog/models';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
@@ -22,13 +22,7 @@ export class BlogService {
     getPosts$(): Observable<Post[]> {
         return this.http
             .get<ResultsPost[]>(`${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts`)
-            .pipe(
-                map(posts =>
-                    (posts as Post[]).map(post => {
-                        return post;
-                    })
-                )
-            );
+            .pipe(map(posts => posts as Post[]));
     }
 
     getPost$(postSlug: string): Observable<Post | null> {
@@ -61,7 +55,7 @@ export class BlogService {
                 `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts/${post.id}`,
                 payload
             )
-            .pipe(tap(response => this.router.navigate([`/${post.slug}`])));
+            .pipe(tap(() => this.router.navigate([`/${post.slug}`])));
     }
 
     deletePost$(id: UUID): Observable<undefined | Error> {
@@ -69,6 +63,6 @@ export class BlogService {
             .delete<undefined>(
                 `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts/${id}`
             )
-            .pipe(tap(response => this.router.navigate([`/`])));
+            .pipe(tap(() => this.router.navigate([`/`])));
     }
 }

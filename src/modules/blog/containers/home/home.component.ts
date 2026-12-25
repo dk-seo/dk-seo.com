@@ -12,6 +12,7 @@ import { Observable, Subscription } from 'rxjs';
 
 @Component({
     selector: 'sb-home',
+    standalone: false,
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './home.component.html',
     styleUrls: ['home.component.scss'],

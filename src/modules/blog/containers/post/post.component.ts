@@ -7,6 +7,7 @@ import { switchMap, tap } from 'rxjs/operators';
 
 @Component({
     selector: 'sb-post',
+    standalone: false,
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './post.component.html',
     styleUrls: ['post.component.scss'],
