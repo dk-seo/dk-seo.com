@@ -50,7 +50,7 @@ export class BlogService {
         return this.http
             .post<ResultsPost>(`${baseUrl}/api/latest/posts`, payload)
             .pipe(
-                tap(response => this.router.navigate([`/${response.slug}`])),
+                tap(response => this.router.navigate(['/posts', response.slug])),
                 map(post => post as Post)
             );
     }
@@ -62,7 +62,7 @@ export class BlogService {
         }
         return this.http
             .put<undefined>(`${baseUrl}/api/latest/posts/${post.id}`, payload)
-            .pipe(tap(() => this.router.navigate([`/${post.slug}`])));
+            .pipe(tap(() => this.router.navigate(['/posts', post.slug])));
     }
 
     deletePost$(id: UUID): Observable<undefined | Error> {

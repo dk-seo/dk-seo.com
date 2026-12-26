@@ -14,6 +14,7 @@ describe('BlogService', () => {
     let blogService: BlogService;
     let httpTestingController: HttpTestingController;
     let configService: ConfigService;
+    let router: Router;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -29,6 +30,7 @@ describe('BlogService', () => {
         blogService = TestBed.inject(BlogService);
         httpTestingController = TestBed.inject(HttpTestingController);
         configService = TestBed.inject(ConfigService);
+        router = TestBed.inject(Router);
         configService.loadConfig();
     });
 
@@ -111,13 +113,15 @@ describe('BlogService', () => {
     });
 
     describe('createPost$', () => {
-        it('should create a post', () => {
+        it('should create a post and navigate to /posts/:slug', () => {
+            const navSpy = vi.spyOn(router, 'navigate');
             blogService.createPost$(new MockCreatePostPayload()).subscribe(response => {
                 expect(response).toBeTruthy();
             });
             const req = httpTestingController.expectOne('http://localhost:8200/api/latest/posts');
             expect(req.request.method).toEqual('POST');
             req.flush(new MockPost());
+            expect(navSpy).toHaveBeenCalledWith(['/posts', 'TEST_SLUG']);
         });
         it('should error without HTTP request when backend URL is empty', () => {
             vi.spyOn(configService, 'config', 'get').mockReturnValue({
@@ -150,7 +154,8 @@ describe('BlogService', () => {
     });
 
     describe('updatePost$', () => {
-        it('should update a post', () => {
+        it('should update a post and navigate to /posts/:slug', () => {
+            const navSpy = vi.spyOn(router, 'navigate');
             blogService
                 .updatePost$(new MockPost(), new MockUpdatePostPayload())
                 .subscribe(response => {
@@ -161,6 +166,7 @@ describe('BlogService', () => {
             );
             expect(req.request.method).toEqual('PUT');
             req.flush(new MockPost());
+            expect(navSpy).toHaveBeenCalledWith(['/posts', 'TEST_SLUG']);
         });
         it('should error without HTTP request when backend URL is empty', () => {
             vi.spyOn(configService, 'config', 'get').mockReturnValue({
