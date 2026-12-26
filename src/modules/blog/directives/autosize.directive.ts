@@ -16,6 +16,11 @@ export class AutosizeDirective implements AfterViewInit {
         this.adjust();
     }
 
+    @HostListener('window:resize')
+    onResize(): void {
+        this.adjust();
+    }
+
     private adjust(): void {
         const el = this.elementRef.nativeElement;
         el.style.overflow = 'hidden';

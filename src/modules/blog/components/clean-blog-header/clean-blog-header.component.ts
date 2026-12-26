@@ -29,7 +29,7 @@ export function extractSafeBackgroundImageUrl(raw: string | undefined): string |
 
     try {
         const parsed = new URL(candidate);
-        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        if (parsed.protocol === 'https:') {
             return candidate;
         }
     } catch {

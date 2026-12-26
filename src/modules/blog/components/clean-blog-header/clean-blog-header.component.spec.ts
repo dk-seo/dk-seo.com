@@ -80,12 +80,12 @@ describe('CleanBlogHeaderComponent', () => {
         expect(extractSafeBackgroundImageUrl('/assets/img/dk.jpg')).toBe('/assets/img/dk.jpg');
     });
 
-    it('should allow valid http/https URLs', () => {
+    it('should allow valid https URLs', () => {
         expect(extractSafeBackgroundImageUrl('url("https://example.com/banner.jpg")')).toBe(
             'https://example.com/banner.jpg'
         );
-        expect(extractSafeBackgroundImageUrl('http://example.com/banner.png')).toBe(
-            'http://example.com/banner.png'
+        expect(extractSafeBackgroundImageUrl('https://example.com/banner.png')).toBe(
+            'https://example.com/banner.png'
         );
     });
 
@@ -93,6 +93,7 @@ describe('CleanBlogHeaderComponent', () => {
         expect(extractSafeBackgroundImageUrl(undefined)).toBeNull();
         expect(extractSafeBackgroundImageUrl('')).toBeNull();
         expect(extractSafeBackgroundImageUrl('url("")')).toBeNull();
+        expect(extractSafeBackgroundImageUrl('http://example.com/banner.png')).toBeNull();
         expect(extractSafeBackgroundImageUrl('url("javascript:alert(1)")')).toBeNull();
         expect(extractSafeBackgroundImageUrl('data:image/svg+xml,<svg></svg>')).toBeNull();
         expect(extractSafeBackgroundImageUrl('ftp://example.com/image.png')).toBeNull();

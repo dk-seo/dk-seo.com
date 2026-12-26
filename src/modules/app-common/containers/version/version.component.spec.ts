@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UtilityService } from '@common/services';
@@ -20,6 +21,7 @@ describe('VersionComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
+            imports: [CommonModule],
             declarations: [TestHostComponent, VersionComponent],
             providers: [{ provide: UtilityService, useValue: new UtilityServiceStub() }],
             schemas: [NO_ERRORS_SCHEMA],
@@ -32,7 +34,8 @@ describe('VersionComponent', () => {
         fixture.detectChanges();
     });
 
-    it('should display the component', () => {
+    it('should display the component with the version from version$', () => {
         expect(hostComponentNE.querySelector('sb-version')).toBeTruthy();
+        expect(hostComponentNE.querySelector('sb-version span')?.textContent).toBe('VERSION');
     });
 });

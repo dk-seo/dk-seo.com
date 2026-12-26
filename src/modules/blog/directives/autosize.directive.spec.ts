@@ -38,4 +38,11 @@ describe('AutosizeDirective', () => {
         expect(textarea.style.overflow).toBe('hidden');
         expect(textarea.style.height).toBe('200px');
     });
+
+    it('should readjust textarea height on window resize', () => {
+        Object.defineProperty(textarea, 'scrollHeight', { value: 260, configurable: true });
+        window.dispatchEvent(new Event('resize'));
+        expect(textarea.style.overflow).toBe('hidden');
+        expect(textarea.style.height).toBe('260px');
+    });
 });

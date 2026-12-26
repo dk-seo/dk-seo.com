@@ -41,6 +41,18 @@ describe('BlogService', () => {
             expect(req.request.method).toEqual('GET');
             req.flush([new MockPost()]);
         });
+        it('should return empty array without HTTP request when backend URL is empty', () => {
+            vi.spyOn(configService, 'config', 'get').mockReturnValue({
+                sbCleanBlogNodeURL: '',
+                demoEnabled: false,
+            });
+            let result: unknown;
+            blogService.getPosts$().subscribe(response => {
+                result = response;
+            });
+            expect(result).toEqual([]);
+            httpTestingController.verify();
+        });
         it('should handle errors', () => {
             blogService
                 .getPosts$()
@@ -67,6 +79,18 @@ describe('BlogService', () => {
             );
             expect(req.request.method).toEqual('GET');
             req.flush(new MockPost());
+        });
+        it('should return null without HTTP request when backend URL is empty', () => {
+            vi.spyOn(configService, 'config', 'get').mockReturnValue({
+                sbCleanBlogNodeURL: '',
+                demoEnabled: false,
+            });
+            let result: unknown = 'unset';
+            blogService.getPost$('TEST_SLUG').subscribe(response => {
+                result = response;
+            });
+            expect(result).toBeNull();
+            httpTestingController.verify();
         });
         it('should handle errors', () => {
             blogService

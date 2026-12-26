@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { UtilityService } from '@modules/app-common/services';
+import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 @Component({
@@ -8,10 +9,10 @@ import { take } from 'rxjs/operators';
     templateUrl: './version.component.html',
     styleUrls: ['version.component.scss'],
 })
-export class VersionComponent implements OnInit {
-    version!: string;
-    constructor(private utilityService: UtilityService) {}
-    ngOnInit() {
-        this.utilityService.version$.pipe(take(1)).subscribe(v => (this.version = v));
+export class VersionComponent {
+    readonly version$: Observable<string>;
+
+    constructor(private utilityService: UtilityService) {
+        this.version$ = this.utilityService.version$.pipe(take(1));
     }
 }

@@ -4,7 +4,7 @@ Personal static website for Deok-Hwa (DK) Seo, built with Angular 22, Bootstrap 
 
 ## Prerequisites
 
-- Node.js `>= 22.22.3` (tested on Node.js 24 LTS)
+- Node.js `^22.22.3`, `^24.15.0` (tested on Node.js 24 LTS), or `>= 26.0.0`
 - npm
 
 ## Local Development
@@ -44,7 +44,7 @@ npm run build:debug
 
 ## Docker
 
-The container uses `nginx:1.27-alpine` with hardened HTTP security headers configured in `nginx.conf`.
+The container uses `nginx:stable-alpine` with hardened HTTP security headers configured in `nginx.conf`.
 
 ```bash
 # Build the Angular app first
@@ -59,7 +59,7 @@ npm run docker:run
 
 Runtime settings live in `src/assets/config.json`:
 
-- `sbCleanBlogNodeURL`: Base URL for the optional blog API backend (defaults to `http://localhost:8200`).
+- `sbCleanBlogNodeURL`: Base URL for the optional blog API backend (defaults to `""` for static hosting).
 - `demoEnabled`: Boolean flag (`false` by default).
 
 In Docker, `scripts/docker/start-nginx.sh` generates `/usr/share/nginx/html/config.json` from these environment variables:

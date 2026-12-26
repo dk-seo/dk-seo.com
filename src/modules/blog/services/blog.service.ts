@@ -8,7 +8,7 @@ import {
     ResultsPost,
     UpdatePostPayload,
 } from '@modules/blog/models';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
 @Injectable()
@@ -20,20 +20,25 @@ export class BlogService {
     ) {}
 
     getPosts$(): Observable<Post[]> {
+        const baseUrl = this.configService.config?.sbCleanBlogNodeURL;
+        if (!baseUrl) {
+            return of([]);
+        }
         return this.http
-            .get<ResultsPost[]>(`${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts`)
+            .get<ResultsPost[]>(`${baseUrl}/api/latest/posts`)
             .pipe(map(posts => posts as Post[]));
     }
 
     getPost$(postSlug: string): Observable<Post | null> {
+        const baseUrl = this.configService.config?.sbCleanBlogNodeURL;
+        if (!baseUrl) {
+            return of(null);
+        }
         const params = new HttpParams().set('findBy', 'slug');
         return this.http
-            .get<ResultsPost>(
-                `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts/${postSlug}`,
-                {
-                    params,
-                }
-            )
+            .get<ResultsPost>(`${baseUrl}/api/latest/posts/${postSlug}`, {
+                params,
+            })
             .pipe(map(post => post as Post));
     }
 
