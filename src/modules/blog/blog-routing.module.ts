@@ -1,17 +1,10 @@
-/* tslint:disable: ordered-imports*/
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { inject, NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
 
-/* Module */
 import { BlogModule } from './blog.module';
-
-/* Containers */
 import * as blogContainers from './containers';
-
-/* Guards */
 import * as blogGuards from './guards';
 
-/* Routes */
 export const ROUTES: Routes = [
     {
         path: '',
@@ -31,7 +24,7 @@ export const ROUTES: Routes = [
     },
     {
         path: 'posts/:post',
-        canActivate: [blogGuards.PostGuard],
+        canActivate: [(route, state) => inject(blogGuards.PostGuard).canActivate(route, state)],
         component: blogContainers.PostComponent,
     },
 ];

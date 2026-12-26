@@ -1,48 +1,41 @@
 {
-    "angularCompilerOptions": {
-        "enableIvy": true,
-        "fullTemplateTypeCheck": true,
-        "preserveWhitespaces": false,
-        "strictInjectionParameters": true
-    },
     "compileOnSave": false,
     "compilerOptions": {
-        "baseUrl": "src",
         "declaration": false,
-        "downlevelIteration": true,
-        "emitDecoratorMetadata": true,
         "esModuleInterop": true,
         "experimentalDecorators": true,
         "importHelpers": true,
         "lib": [
-            "es2018",
+            "ES2022",
             "dom"
         ],
-        "module": "esnext",
-        "moduleResolution": "node",
+        "module": "preserve",
+        "moduleResolution": "bundler",
         "noImplicitAny": true,
         "outDir": "./dist/out-tsc",
         "paths": {
             "@app/*": [
-                "app/*"
+                "./src/app/*"
             ],
             "@common/*": [
-                "modules/app-common/*"
+                "./src/modules/app-common/*"
             ],
             "@modules/*": [
-                "modules/*"
+                "./src/modules/*"
             ],
             "@testing/*": [
-                "testing/*"
+                "./src/testing/*"
             ]
         },
         "resolveJsonModule": true,
+        "skipLibCheck": true,
         "sourceMap": true,
         "strict": true,
-        "target": "es2015",
-        "typeRoots": [
-            "node_modules/@types",
-            "src/typings"
-        ]
+        "target": "ES2022"
+    },
+    "angularCompilerOptions": {
+        "strictInjectionParameters": true,
+        "strictInputAccessModifiers": true,
+        "strictTemplates": true
     }
 }

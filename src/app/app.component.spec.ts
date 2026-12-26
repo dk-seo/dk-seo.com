@@ -1,8 +1,7 @@
-import { DebugElement } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, ChildActivationEnd, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { RouterStub } from '@testing/stubs';
 
 import { AppComponent } from './app.component';
@@ -12,14 +11,12 @@ describe('AppComponent', () => {
 
     let component: AppComponent;
     let componentDE: DebugElement;
-    let componentNE: Element;
 
     let router: RouterStub;
     let titleService: Title;
 
-    beforeEach(waitForAsync(() => {
-        TestBed.configureTestingModule({
-            imports: [RouterTestingModule],
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
             providers: [
                 {
                     provide: Router,
@@ -28,30 +25,29 @@ describe('AppComponent', () => {
                 Title,
             ],
             declarations: [AppComponent],
+            schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
         fixture = TestBed.createComponent(AppComponent);
-
-        componentDE = fixture.debugElement.children[0];
+        componentDE = fixture.debugElement;
         component = componentDE.componentInstance;
-        componentNE = componentDE.nativeElement;
 
         fixture.detectChanges();
 
         router = (TestBed.inject(Router) as unknown) as RouterStub;
         titleService = TestBed.inject(Title);
-    }));
+    });
 
     it('should create the app', () => {
         expect(component).toBeTruthy();
     });
 
-    it(`should have a initial title 'sb-clean-blog-angular'`, () => {
-        expect(component.title).toEqual('sb-clean-blog-angular');
+    it(`should have initial title 'Deok-Hwa (DK) Seo'`, () => {
+        expect(component.title).toEqual('Deok-Hwa (DK) Seo');
     });
 
     it('should set the default title', () => {
-        spyOn(titleService, 'setTitle');
+        const spy = vi.spyOn(titleService, 'setTitle');
         router.events.next(
             new ChildActivationEnd(({
                 firstChild: {
@@ -60,11 +56,11 @@ describe('AppComponent', () => {
                 },
             } as unknown) as ActivatedRouteSnapshot)
         );
-        expect(titleService.setTitle).toHaveBeenCalledTimes(1);
+        expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should set the title from data', () => {
-        spyOn(titleService, 'setTitle');
+        const spy = vi.spyOn(titleService, 'setTitle');
         router.events.next(
             new ChildActivationEnd(({
                 firstChild: null,
@@ -73,6 +69,6 @@ describe('AppComponent', () => {
                 },
             } as unknown) as ActivatedRouteSnapshot)
         );
-        expect(titleService.setTitle).toHaveBeenCalledWith('TEST');
+        expect(spy).toHaveBeenCalledWith('TEST');
     });
 });

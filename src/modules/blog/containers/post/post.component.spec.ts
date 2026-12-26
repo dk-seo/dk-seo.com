@@ -1,76 +1,69 @@
 import { Component, DebugElement, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthUtilsService } from '@modules/auth/services';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BlogService } from '@modules/blog/services';
-import {
-    ActivatedRouteStub,
-    AuthUtilsServiceStub,
-    BlogServiceStub,
-    RouterStub,
-} from '@testing/stubs';
+import { BlogServiceStub, RouterStub } from '@testing/stubs';
+import { of } from 'rxjs';
 
 import { PostComponent } from './post.component';
 
 @Component({
+    standalone: false,
     template: `
-        <sb-post [someInput]="someInput" (someFunction)="someFunction($event)"></sb-post>
+        <sb-post></sb-post>
     `,
 })
-class TestHostComponent {
-    // someInput = 1;
-    // someFunction(event: Event) {}
-}
+class TestHostComponent {}
 
 describe('PostComponent', () => {
     let fixture: ComponentFixture<TestHostComponent>;
-    let hostComponent: TestHostComponent;
     let hostComponentDE: DebugElement;
     let hostComponentNE: Element;
 
     let component: PostComponent;
-    let componentDE: DebugElement;
-    let componentNE: Element;
-
     let router: Router;
     let blogService: BlogService;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
             declarations: [TestHostComponent, PostComponent],
-            imports: [NoopAnimationsModule],
             providers: [
-                { provide: ActivatedRoute, useValue: new ActivatedRouteStub({}) },
+                {
+                    provide: ActivatedRoute,
+                    useValue: { paramMap: of(convertToParamMap({ post: 'my-slug' })) },
+                },
                 { provide: Router, useValue: new RouterStub() },
-                { provide: BlogService, useValue: BlogServiceStub },
-                { provide: AuthUtilsService, useValue: AuthUtilsServiceStub },
+                { provide: BlogService, useValue: { ...BlogServiceStub } },
             ],
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
+        blogService = TestBed.inject(BlogService);
+        vi.spyOn(blogService, 'getPost$');
         fixture = TestBed.createComponent(TestHostComponent);
-        hostComponent = fixture.componentInstance;
         hostComponentDE = fixture.debugElement;
         hostComponentNE = hostComponentDE.nativeElement;
-
-        componentDE = hostComponentDE.children[0];
-        component = componentDE.componentInstance;
-        componentNE = componentDE.nativeElement;
-
+        component = hostComponentDE.children[0].componentInstance;
         router = TestBed.inject(Router);
-        blogService = TestBed.inject(BlogService);
 
         fixture.detectChanges();
     });
 
-    it('should display the component', () => {
-        expect(hostComponentNE.querySelector('sb-post')).toEqual(jasmine.anything());
+    it('should display the component and fetch post by route slug', () => {
+        expect(hostComponentNE.querySelector('sb-post')).toBeTruthy();
+        expect(component.post).toBe('my-slug');
+        expect(blogService.getPost$).toHaveBeenCalledWith('my-slug');
     });
 
-    it('should editPost', () => {
-        spyOn(router, 'navigateByUrl');
+    it('should editPost with current slug', () => {
+        const spy = vi.spyOn(router, 'navigateByUrl');
         component.editPost();
-        expect(router.navigateByUrl).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalledWith('/edit/my-slug');
+    });
+
+    it('should unsubscribe on destroy', () => {
+        const spy = vi.spyOn(component.subscription, 'unsubscribe');
+        component.ngOnDestroy();
+        expect(spy).toHaveBeenCalledTimes(1);
     });
 });

@@ -16,6 +16,9 @@ header.masthead {
     background-color: $gray-900;
     opacity: 0.5;
   }
+  .container {
+    position: relative;
+  }
   .page-heading,
   .post-heading,
   .site-heading {

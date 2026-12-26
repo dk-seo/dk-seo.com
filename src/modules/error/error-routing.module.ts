@@ -1,18 +1,10 @@
-/* tslint:disable: ordered-imports*/
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { SBRouteData } from '@modules/navigation/models';
 
-/* Module */
+import * as errorContainers from './containers';
 import { ErrorModule } from './error.module';
 
-/* Containers */
-import * as errorContainers from './containers';
-
-/* Guards */
-import * as errorGuards from './guards';
-
-/* Routes */
 export const ROUTES: Routes = [
     {
         path: '',
@@ -21,31 +13,27 @@ export const ROUTES: Routes = [
     },
     {
         path: '401',
-        canActivate: [],
         component: errorContainers.Error401Component,
         data: {
-            title: 'Error 401 - SB Clean Blog Angular',
+            title: 'Error 401 - Deok-Hwa (DK) Seo',
         } as SBRouteData,
     },
     {
         path: '404',
-        canActivate: [],
         component: errorContainers.Error404Component,
         data: {
-            title: 'Error 404 - SB Clean Blog Angular',
+            title: 'Error 404 - Deok-Hwa (DK) Seo',
         } as SBRouteData,
     },
     {
         path: '500',
-        canActivate: [],
         component: errorContainers.Error500Component,
         data: {
-            title: 'Error 500 - SB Clean Blog Angular',
+            title: 'Error 500 - Deok-Hwa (DK) Seo',
         } as SBRouteData,
     },
     {
         path: '**',
-        // pathMatch: 'full',
         component: errorContainers.Error404Component,
     },
 ];

@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { take } from 'rxjs/operators';
 
@@ -7,37 +7,30 @@ import { UtilityService } from './utility.service';
 
 describe('UtilityService', () => {
     let utilityService: UtilityService;
-    let httpClient: HttpClient;
     let httpTestingController: HttpTestingController;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [HttpClientTestingModule],
-            providers: [UtilityService],
+            providers: [provideHttpClient(), provideHttpClientTesting(), UtilityService],
         });
 
         utilityService = TestBed.inject(UtilityService);
-
-        httpClient = TestBed.inject(HttpClient);
+        utilityService.localStorage.clear();
         httpTestingController = TestBed.inject(HttpTestingController);
     });
 
     describe('handle', () => {
         it('should storeObject', () => {
             const TEST = { a: 1 };
-            spyOn(utilityService.localStorage, 'setItem');
             utilityService.storeObject('test', TEST);
-            expect(utilityService.localStorage.setItem).toHaveBeenCalledWith('test', '{"a":1}');
+            expect(utilityService.localStorage.getItem('test')).toEqual('{"a":1}');
         });
         it('should getStoredObject', () => {
-            spyOn(utilityService.localStorage, 'getItem').and.callFake(() => '{"b":2}');
-            expect({ ...utilityService.getStoredObject('test') }).toEqual({ b: 2 });
-            expect(utilityService.localStorage.getItem).toHaveBeenCalledWith('test');
+            utilityService.localStorage.setItem('test', '{"b":2}');
+            expect(utilityService.getStoredObject<{ b: number }>('test')).toEqual({ b: 2 });
         });
         it('should return undefined if there is no string in local storage', () => {
-            spyOn(utilityService.localStorage, 'getItem').and.callFake(() => null);
             expect(utilityService.getStoredObject('test')).toBeUndefined();
-            expect(utilityService.localStorage.getItem).toHaveBeenCalledWith('test');
         });
         it('should return version', () => {
             utilityService.version$.pipe(take(1)).subscribe(response => {
