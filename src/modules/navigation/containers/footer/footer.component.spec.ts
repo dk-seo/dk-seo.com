@@ -42,4 +42,9 @@ describe('FooterComponent', () => {
             expect(rel).toContain('noreferrer');
         }
     });
+
+    it('should render the current copyright year', () => {
+        const expected = `Copyright © Deok-Hwa (DK) Seo ${new Date().getFullYear()}`;
+        expect(hostComponentNE.querySelector('.copyright')?.textContent?.trim()).toBe(expected);
+    });
 });

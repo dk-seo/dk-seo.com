@@ -8,6 +8,8 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
     styleUrls: ['footer.component.scss'],
 })
 export class FooterComponent implements OnInit {
+    readonly currentYear = new Date().getFullYear();
+
     constructor() {}
     ngOnInit() {}
 }
