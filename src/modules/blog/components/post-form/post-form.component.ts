@@ -43,13 +43,15 @@ export class PostFormComponent implements OnInit {
         if (this.newPostForm.status === 'VALID') {
             const formValue = this.newPostForm.getRawValue();
             if (!this.post) {
-                this.blogService
-                    .createPost$(formValue)
-                    .subscribe(response => console.log(response));
+                this.blogService.createPost$(formValue).subscribe({
+                    next: response => console.log(response),
+                    error: err => console.error(err),
+                });
             } else {
-                this.blogService
-                    .updatePost$(this.post, formValue)
-                    .subscribe(response => console.log(response));
+                this.blogService.updatePost$(this.post, formValue).subscribe({
+                    next: response => console.log(response),
+                    error: err => console.error(err),
+                });
             }
         }
 
@@ -59,9 +61,10 @@ export class PostFormComponent implements OnInit {
     }
 
     deletePost() {
-        this.blogService
-            .deletePost$((this.post as Post).id)
-            .subscribe(response => console.log(response));
+        this.blogService.deletePost$((this.post as Post).id).subscribe({
+            next: response => console.log(response),
+            error: err => console.error(err),
+        });
     }
 
     open(content: TemplateRef<unknown>, modalOptions: NgbModalOptions = {}) {

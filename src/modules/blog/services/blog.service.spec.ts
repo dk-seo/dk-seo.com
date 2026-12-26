@@ -119,6 +119,20 @@ describe('BlogService', () => {
             expect(req.request.method).toEqual('POST');
             req.flush(new MockPost());
         });
+        it('should error without HTTP request when backend URL is empty', () => {
+            vi.spyOn(configService, 'config', 'get').mockReturnValue({
+                sbCleanBlogNodeURL: '',
+                demoEnabled: false,
+            });
+            let caught: Error | undefined;
+            blogService.createPost$(new MockCreatePostPayload()).subscribe({
+                error: (err: Error) => {
+                    caught = err;
+                },
+            });
+            expect(caught?.message).toBe('Blog backend is not configured.');
+            httpTestingController.verify();
+        });
         it('should handle errors', () => {
             blogService
                 .createPost$(new MockCreatePostPayload())
@@ -148,6 +162,20 @@ describe('BlogService', () => {
             expect(req.request.method).toEqual('PUT');
             req.flush(new MockPost());
         });
+        it('should error without HTTP request when backend URL is empty', () => {
+            vi.spyOn(configService, 'config', 'get').mockReturnValue({
+                sbCleanBlogNodeURL: '',
+                demoEnabled: false,
+            });
+            let caught: Error | undefined;
+            blogService.updatePost$(new MockPost(), new MockUpdatePostPayload()).subscribe({
+                error: (err: Error) => {
+                    caught = err;
+                },
+            });
+            expect(caught?.message).toBe('Blog backend is not configured.');
+            httpTestingController.verify();
+        });
         it('should handle errors', () => {
             blogService
                 .updatePost$(new MockPost(), new MockUpdatePostPayload())
@@ -176,6 +204,20 @@ describe('BlogService', () => {
             );
             expect(req.request.method).toEqual('DELETE');
             req.flush(new MockPost());
+        });
+        it('should error without HTTP request when backend URL is empty', () => {
+            vi.spyOn(configService, 'config', 'get').mockReturnValue({
+                sbCleanBlogNodeURL: '',
+                demoEnabled: false,
+            });
+            let caught: Error | undefined;
+            blogService.deletePost$('00000000-0000-0000-0000-000000000001').subscribe({
+                error: (err: Error) => {
+                    caught = err;
+                },
+            });
+            expect(caught?.message).toBe('Blog backend is not configured.');
+            httpTestingController.verify();
         });
         it('should handle errors', () => {
             blogService

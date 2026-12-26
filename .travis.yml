@@ -17,4 +17,4 @@ jobs:
         - name: ng build
           script: npm run build
         - name: test
-          script: npm test
+          script: npm run test:coverage

@@ -8,7 +8,7 @@ import {
     ResultsPost,
     UpdatePostPayload,
 } from '@modules/blog/models';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
 @Injectable()
@@ -43,11 +43,12 @@ export class BlogService {
     }
 
     createPost$(payload: CreatePostPayload): Observable<Post | Error> {
+        const baseUrl = this.configService.config?.sbCleanBlogNodeURL;
+        if (!baseUrl) {
+            return throwError(() => new Error('Blog backend is not configured.'));
+        }
         return this.http
-            .post<ResultsPost>(
-                `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts`,
-                payload
-            )
+            .post<ResultsPost>(`${baseUrl}/api/latest/posts`, payload)
             .pipe(
                 tap(response => this.router.navigate([`/${response.slug}`])),
                 map(post => post as Post)
@@ -55,19 +56,22 @@ export class BlogService {
     }
 
     updatePost$(post: Post, payload: UpdatePostPayload): Observable<undefined | Error> {
+        const baseUrl = this.configService.config?.sbCleanBlogNodeURL;
+        if (!baseUrl) {
+            return throwError(() => new Error('Blog backend is not configured.'));
+        }
         return this.http
-            .put<undefined>(
-                `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts/${post.id}`,
-                payload
-            )
+            .put<undefined>(`${baseUrl}/api/latest/posts/${post.id}`, payload)
             .pipe(tap(() => this.router.navigate([`/${post.slug}`])));
     }
 
     deletePost$(id: UUID): Observable<undefined | Error> {
+        const baseUrl = this.configService.config?.sbCleanBlogNodeURL;
+        if (!baseUrl) {
+            return throwError(() => new Error('Blog backend is not configured.'));
+        }
         return this.http
-            .delete<undefined>(
-                `${this.configService.config.sbCleanBlogNodeURL}/api/latest/posts/${id}`
-            )
+            .delete<undefined>(`${baseUrl}/api/latest/posts/${id}`)
             .pipe(tap(() => this.router.navigate([`/`])));
     }
 }

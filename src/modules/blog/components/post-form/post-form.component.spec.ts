@@ -5,7 +5,7 @@ import { BlogService } from '@modules/blog/services';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { MockPost, MockPostFormValue, Post } from '@testing/mocks';
 import { BlogServiceStub, ModalServiceStub } from '@testing/stubs';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { PostFormComponent } from './post-form.component';
 
@@ -112,6 +112,24 @@ describe('PostFormComponent', () => {
             .mockImplementation(() => of(undefined));
         component.deletePost();
         expect(spy).toHaveBeenCalled();
+    });
+
+    it('should handle errors from create, update, and delete subscriptions', () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const err = new Error('Blog backend is not configured.');
+
+        vi.spyOn(blogService, 'createPost$').mockReturnValue(throwError(() => err));
+        component.newPostForm.setValue(new MockPostFormValue());
+        component.onSubmit();
+
+        component.post = new MockPost();
+        vi.spyOn(blogService, 'updatePost$').mockReturnValue(throwError(() => err));
+        component.onSubmit();
+
+        vi.spyOn(blogService, 'deletePost$').mockReturnValue(throwError(() => err));
+        component.deletePost();
+
+        expect(errorSpy).toHaveBeenCalledTimes(3);
     });
 
     it('should show delete warning modal', () => {
